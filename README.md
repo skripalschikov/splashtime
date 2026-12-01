@@ -1,3 +1,5 @@
+<img src="docs/app-icon.png" width="96" height="96" alt="SplashTime app icon">
+
 # SplashTime
 
 **Never miss a meeting.**
