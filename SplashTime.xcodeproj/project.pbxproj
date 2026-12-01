@@ -1,0 +1,240 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		931000000000000000000001 /* SplashTime.swift in Sources */ = {isa = PBXBuildFile; fileRef = 932000000000000000000001 /* SplashTime.swift */; };
+		931000000000000000000002 /* ReminderOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 932000000000000000000002 /* ReminderOverlay.swift */; };
+		931000000000000000000003 /* ReminderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 932000000000000000000003 /* ReminderView.swift */; };
+		931000000000000000000004 /* CalendarReminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 932000000000000000000007 /* CalendarReminders.swift */; };
+		931000000000000000000005 /* Meeting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 932000000000000000000008 /* Meeting.swift */; };
+		931000000000000000000006 /* ReminderSchedule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 932000000000000000000009 /* ReminderSchedule.swift */; };
+		931000000000000000000007 /* SplashTimeMark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93200000000000000000000A /* SplashTimeMark.swift */; };
+		931000000000000000000008 /* CalendarSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93200000000000000000000B /* CalendarSettingsView.swift */; };
+		931000000000000000000009 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 93200000000000000000000C /* AppIcon.icns */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		932000000000000000000001 /* SplashTime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashTime.swift; sourceTree = "<group>"; };
+		932000000000000000000002 /* ReminderOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderOverlay.swift; sourceTree = "<group>"; };
+		932000000000000000000003 /* ReminderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderView.swift; sourceTree = "<group>"; };
+		932000000000000000000004 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		932000000000000000000005 /* SplashTime.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SplashTime.entitlements; sourceTree = "<group>"; };
+		932000000000000000000006 /* SplashTime.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SplashTime.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		932000000000000000000007 /* CalendarReminders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarReminders.swift; sourceTree = "<group>"; };
+		932000000000000000000008 /* Meeting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Meeting.swift; sourceTree = "<group>"; };
+		932000000000000000000009 /* ReminderSchedule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderSchedule.swift; sourceTree = "<group>"; };
+		93200000000000000000000A /* SplashTimeMark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashTimeMark.swift; sourceTree = "<group>"; };
+		93200000000000000000000B /* CalendarSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarSettingsView.swift; sourceTree = "<group>"; };
+		93200000000000000000000C /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		933000000000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		934000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				934000000000000000000002 /* SplashTime */,
+				934000000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		934000000000000000000002 /* SplashTime */ = {
+			isa = PBXGroup;
+			children = (
+				932000000000000000000001 /* SplashTime.swift */,
+				93200000000000000000000A /* SplashTimeMark.swift */,
+				932000000000000000000007 /* CalendarReminders.swift */,
+				93200000000000000000000B /* CalendarSettingsView.swift */,
+				932000000000000000000008 /* Meeting.swift */,
+				932000000000000000000009 /* ReminderSchedule.swift */,
+				932000000000000000000002 /* ReminderOverlay.swift */,
+				932000000000000000000003 /* ReminderView.swift */,
+				93200000000000000000000C /* AppIcon.icns */,
+				932000000000000000000004 /* Info.plist */,
+				932000000000000000000005 /* SplashTime.entitlements */,
+			);
+			path = SplashTime;
+			sourceTree = "<group>";
+		};
+		934000000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				932000000000000000000006 /* SplashTime.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		935000000000000000000001 /* SplashTime */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 937000000000000000000002 /* Build configuration list for PBXNativeTarget "SplashTime" */;
+			buildPhases = (
+				933000000000000000000001 /* Sources */,
+				933000000000000000000002 /* Frameworks */,
+				933000000000000000000003 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SplashTime;
+			productName = SplashTime;
+			productReference = 932000000000000000000006 /* SplashTime.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		936000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = 937000000000000000000001 /* Build configuration list for PBXProject "SplashTime" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 934000000000000000000001;
+			productRefGroup = 934000000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				935000000000000000000001 /* SplashTime */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		933000000000000000000003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				931000000000000000000009 /* AppIcon.icns in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		933000000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				931000000000000000000001 /* SplashTime.swift in Sources */,
+				931000000000000000000007 /* SplashTimeMark.swift in Sources */,
+				931000000000000000000002 /* ReminderOverlay.swift in Sources */,
+				931000000000000000000003 /* ReminderView.swift in Sources */,
+				931000000000000000000004 /* CalendarReminders.swift in Sources */,
+				931000000000000000000008 /* CalendarSettingsView.swift in Sources */,
+				931000000000000000000005 /* Meeting.swift in Sources */,
+				931000000000000000000006 /* ReminderSchedule.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		938000000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		938000000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		938000000000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = SplashTime/SplashTime.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SplashTime/Info.plist;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = me.skrip.splashtime;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		938000000000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = SplashTime/SplashTime.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SplashTime/Info.plist;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = me.skrip.splashtime;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		937000000000000000000001 /* Build configuration list for PBXProject "SplashTime" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				938000000000000000000001 /* Debug */,
+				938000000000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		937000000000000000000002 /* Build configuration list for PBXNativeTarget "SplashTime" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				938000000000000000000003 /* Debug */,
+				938000000000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 936000000000000000000001 /* Project object */;
+}
