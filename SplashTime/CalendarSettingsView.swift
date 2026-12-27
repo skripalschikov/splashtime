@@ -14,34 +14,43 @@ struct CalendarSettingsView: View {
     let connectCalendar: () -> Void
 
     var body: some View {
-        TabView(selection: $navigation.selectedTab) {
-            Form {
-                if calendar.authorization == .fullAccess {
-                    calendarOptions
-                } else {
-                    accessPrompt
-                }
+        VStack(spacing: 0) {
+            Picker("Settings", selection: $navigation.selectedTab) {
+                Text("Calendars").tag(SettingsNavigation.Tab.calendars)
+                Text("Reminders").tag(SettingsNavigation.Tab.reminders)
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .fixedSize()
+            .padding(.top, 16)
 
-                Section("Meeting Detection") {
-                    Toggle("Include events without attendees", isOn: $calendar.includeEventsWithoutAttendees)
+            switch navigation.selectedTab {
+            case .calendars:
+                Form {
+                    if calendar.authorization == .fullAccess {
+                        calendarOptions
+                    } else {
+                        accessPrompt
+                    }
+
+                    Section("Meeting Detection") {
+                        Toggle("Include events without attendees", isOn: $calendar.includeEventsWithoutAttendees)
+                    }
+                }
+            case .reminders:
+                Form {
+                    Section("Full-Screen Reminder") {
+                        minutesRow("Show before meeting", value: Binding(
+                            get: { calendar.reminderLeadMinutes },
+                            set: calendar.setReminderLeadMinutes
+                        ), range: CalendarReminders.reminderLeadMinutesRange)
+                    }
+                    advanceNotifications
                 }
             }
-            .tabItem { Label("Calendars", systemImage: "calendar") }
-            .tag(SettingsNavigation.Tab.calendars)
-
-            Form {
-                Section("Full-Screen Reminder") {
-                    minutesRow("Show before meeting", value: Binding(
-                        get: { calendar.reminderLeadMinutes },
-                        set: calendar.setReminderLeadMinutes
-                    ), range: CalendarReminders.reminderLeadMinutesRange)
-                }
-                advanceNotifications
-            }
-            .tabItem { Label("Reminders", systemImage: "bell") }
-            .tag(SettingsNavigation.Tab.reminders)
         }
         .formStyle(.grouped)
+        .scrollContentBackground(.hidden)
         .toggleStyle(.switch)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(nsColor: .windowBackgroundColor))
@@ -79,14 +88,21 @@ struct CalendarSettingsView: View {
         } header: {
             Text("System Notifications")
         } footer: {
-            if calendar.notifications.enabled {
-                if calendar.notifications.useCalendarTimes {
-                    Text("Each reminder in Calendar triggers a notification. The default applies to meetings without reminders.")
+            VStack(alignment: .leading, spacing: 4) {
+                if calendar.notifications.enabled {
+                    if calendar.notifications.useCalendarTimes {
+                        Text("The default time applies only to meetings without calendar reminders.")
+                    }
+                    Text("When times match, only the full-screen reminder appears.")
+                } else {
+                    Text("Get a macOS notification in addition to the full-screen reminder.")
                 }
-                Text("If both reminders coincide, only the full-screen reminder appears.")
-            } else {
-                Text("Get a macOS notification in addition to the full-screen reminder.")
             }
+            .font(.callout)
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
