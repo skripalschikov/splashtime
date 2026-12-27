@@ -1,6 +1,7 @@
 import AppKit
 import EventKit
 import Observation
+import UserNotifications
 
 @MainActor
 @Observable
@@ -21,6 +22,8 @@ final class CalendarReminders: NSObject {
     private let present: ([Meeting]) -> Void
     private let defaults = UserDefaults.standard
     @ObservationIgnored private var schedule: ReminderSchedule
+    @ObservationIgnored private var banners = AdvanceNotificationSchedule()
+    @ObservationIgnored private var alarmWindow: CalendarAlarmWindow?
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var sleepStarted: Date?
     @ObservationIgnored private var eventCalendars: [EKCalendar] = []
@@ -31,10 +34,28 @@ final class CalendarReminders: NSObject {
     private(set) var requestingAccess = false
     private(set) var accessError: String?
     private(set) var reminderLeadMinutes: Int
+    private(set) var notificationAccess: UNAuthorizationStatus = .notDetermined
+    private(set) var notificationError: String?
+    var notifications: AdvanceNotificationSettings {
+        didSet {
+            guard notifications != oldValue else { return }
+            notifications.save(to: defaults)
+            if notifications.enabled && !oldValue.enabled {
+                checkNotificationAccess(request: true)
+            }
+            refresh()
+        }
+    }
+
+    var canNotify: Bool {
+        notifications.enabled && (notificationAccess == .authorized || notificationAccess == .provisional)
+    }
+
     var includeEventsWithoutAttendees: Bool {
         didSet {
             guard includeEventsWithoutAttendees != oldValue else { return }
             defaults.set(includeEventsWithoutAttendees, forKey: Self.includeEventsWithoutAttendeesKey)
+            alarmWindow = nil
             refresh()
         }
     }
@@ -46,6 +67,7 @@ final class CalendarReminders: NSObject {
             try? PropertyListDecoder().decode(ReminderSchedule.SavedState.self, from: $0)
         }
         schedule = ReminderSchedule(saved: saved ?? .init())
+        notifications = .load(from: defaults)
         excludedCalendarIDs = Set(defaults.stringArray(forKey: Self.excludedCalendarsKey) ?? [])
         includeEventsWithoutAttendees = defaults.object(forKey: Self.includeEventsWithoutAttendeesKey) as? Bool ?? true
         let leadMinutes = defaults.integer(forKey: Self.reminderLeadMinutesKey)
@@ -93,6 +115,7 @@ final class CalendarReminders: NSObject {
             excludedCalendarIDs.insert(id)
         }
         defaults.set(excludedCalendarIDs.sorted(), forKey: Self.excludedCalendarsKey)
+        alarmWindow = nil
         refresh()
     }
 
@@ -105,7 +128,46 @@ final class CalendarReminders: NSObject {
 
     func agenda(now: Date = .now) -> CalendarAgenda? {
         guard authorization == .fullAccess, hasEnabledCalendars else { return nil }
-        return CalendarAgenda(now: now, calendar: .autoupdatingCurrent, fetch: readMeetings(in:))
+        return CalendarAgenda(now: now, calendar: .autoupdatingCurrent) { readMeetings(in: $0) }
+    }
+
+    func checkNotificationAccess(request: Bool = false) {
+        guard notifications.enabled else { return }
+        Task {
+            let center = UNUserNotificationCenter.current()
+            var status = await center.notificationSettings().authorizationStatus
+            if request && notifications.enabled && status == .notDetermined {
+                notificationError = nil
+                do {
+                    _ = try await center.requestAuthorization(options: [.alert])
+                } catch {
+                    notificationError = error.localizedDescription
+                }
+                status = await center.notificationSettings().authorizationStatus
+            }
+            if status != notificationAccess {
+                notificationAccess = status
+                refresh()
+            }
+        }
+    }
+
+    #if DEBUG
+    func showTestNotification() {
+        guard canNotify else { return }
+        notify(.preview(minutesUntilStart: notifications.leadMinutes))
+    }
+    #endif
+
+    private func notify(_ meeting: Meeting) {
+        Task {
+            do {
+                try await UNUserNotificationCenter.current().add(MeetingNotification.request(for: meeting))
+                notificationError = nil
+            } catch {
+                notificationError = error.localizedDescription
+            }
+        }
     }
 
     func requestAccess(completion: @escaping @MainActor () -> Void) {
@@ -147,22 +209,36 @@ final class CalendarReminders: NSObject {
 
         guard authorization == .fullAccess else {
             schedule = ReminderSchedule(saved: schedule.saved)
+            banners = AdvanceNotificationSchedule()
+            alarmWindow = nil
             if !previousDue.isEmpty { present([]) }
             return
         }
 
         let now = Date.now
         let start = min(now, schedule.earliestPendingStart ?? now, missedSince ?? now)
-            .addingTimeInterval(-1)
+            .addingTimeInterval(canNotify ? -AdvanceNotificationSchedule.deliveryGrace : -1)
         let end = now.addingTimeInterval(24 * 60 * 60)
-        let meetings = readMeetings(in: start..<end)
+        let meetings = scheduledMeetings(in: start..<end, now: now)
         let previousSaved = schedule.saved
         let leadTime = TimeInterval(reminderLeadMinutes * 60)
-        let deadline = schedule.update(meetings, now: .now, leadTime: leadTime, missedSince: missedSince)
+        let checkedAt = Date.now
+        let deadline = schedule.update(meetings, now: checkedAt, leadTime: leadTime, missedSince: missedSince)
         if schedule.saved != previousSaved { save() }
         if schedule.due != previousDue { present(schedule.due) }
 
-        let refreshBy = end.addingTimeInterval(-leadTime)
+        var refreshBy = end.addingTimeInterval(-leadTime)
+        if let alarmWindow { refreshBy = min(refreshBy, alarmWindow.refreshBy) }
+        if canNotify {
+            let bannerDeadline = banners.update(
+                meetings, now: checkedAt, scanStarted: now, settings: notifications, fullScreenLead: leadTime,
+                saved: schedule.saved, notify: notify
+            )
+            refreshBy = min(refreshBy, end.addingTimeInterval(-TimeInterval(notifications.leadMinutes * 60)))
+            if let bannerDeadline { refreshBy = min(refreshBy, bannerDeadline) }
+        } else {
+            banners = AdvanceNotificationSchedule()
+        }
         let timer = Timer(fire: min(deadline ?? refreshBy, refreshBy), interval: 0, repeats: false) {
             [weak self] _ in
             MainActor.assumeIsolated { self?.refresh() }
@@ -176,6 +252,9 @@ final class CalendarReminders: NSObject {
         if status != authorization {
             authorization = status
             accessError = nil
+            if status == .fullAccess {
+                checkNotificationAccess(request: true)
+            }
         }
 
         eventCalendars = status == .fullAccess ? eventStore.calendars(for: .event) : []
@@ -195,14 +274,34 @@ final class CalendarReminders: NSObject {
         if options != calendars { calendars = options }
     }
 
-    private func readMeetings(in range: Range<Date>) -> [Meeting] {
+    private func scheduledMeetings(in range: Range<Date>, now: Date) -> [Meeting] {
+        guard canNotify && notifications.useCalendarTimes else {
+            alarmWindow = nil
+            return readMeetings(in: range)
+        }
+
+        if let alarmWindow, now < alarmWindow.refreshBy {
+            return readMeetings(in: range, alarmSearchEnd: alarmWindow.searchEnd(dayEnd: range.upperBound))
+        }
+
+        // A meeting outside the daily window can still have an alarm today.
+        let searchEnd = range.upperBound.addingTimeInterval(31 * 86400)
+        let meetings = readMeetings(in: range, alarmSearchEnd: searchEnd)
+        alarmWindow = CalendarAlarmWindow(dayEnd: range.upperBound, meetings: meetings)
+        return meetings
+    }
+
+    private func readMeetings(in range: Range<Date>, alarmSearchEnd: Date? = nil) -> [Meeting] {
         let enabledCalendars = eventCalendars.filter { isCalendarEnabled($0.calendarIdentifier) }
         guard !enabledCalendars.isEmpty else { return [] }
         let predicate = eventStore.predicateForEvents(
-            withStart: range.lowerBound, end: range.upperBound, calendars: enabledCalendars
+            withStart: range.lowerBound, end: alarmSearchEnd ?? range.upperBound, calendars: enabledCalendars
         )
         return eventStore.events(matching: predicate).compactMap { event in
-            Meeting(event: event, includeEventsWithoutAttendees: includeEventsWithoutAttendees)
+            guard let start = event.startDate else { return nil }
+            let dates = alarmSearchEnd != nil && event.hasAlarms ? Meeting.alarmDates(event.alarms ?? [], start: start) : []
+            guard start < range.upperBound || dates.contains(where: range.contains) else { return nil }
+            return Meeting(event: event, includeEventsWithoutAttendees: includeEventsWithoutAttendees, alarmDates: dates)
         }
     }
 
@@ -215,7 +314,10 @@ final class CalendarReminders: NSObject {
     }
 
     @objc private nonisolated func refreshOnNotification(_ notification: Notification) {
-        Task { @MainActor [weak self] in self?.refresh() }
+        Task { @MainActor [weak self] in
+            self?.alarmWindow = nil
+            self?.refresh()
+        }
     }
 
     @objc private nonisolated func willSleep(_ notification: Notification) {
@@ -228,6 +330,7 @@ final class CalendarReminders: NSObject {
             guard let self else { return }
             let missedSince = sleepStarted
             sleepStarted = nil
+            alarmWindow = nil
             refresh(missedSince: missedSince)
         }
     }

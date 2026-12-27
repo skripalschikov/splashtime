@@ -13,6 +13,7 @@
 		931000000000000000000004 /* CalendarReminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 932000000000000000000007 /* CalendarReminders.swift */; };
 		931000000000000000000005 /* Meeting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 932000000000000000000008 /* Meeting.swift */; };
 		931000000000000000000006 /* ReminderSchedule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 932000000000000000000009 /* ReminderSchedule.swift */; };
+		93100000000000000000000A /* AdvanceNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93200000000000000000000D /* AdvanceNotifications.swift */; };
 		931000000000000000000007 /* SplashTimeMark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93200000000000000000000A /* SplashTimeMark.swift */; };
 		931000000000000000000008 /* CalendarSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93200000000000000000000B /* CalendarSettingsView.swift */; };
 		931000000000000000000009 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 93200000000000000000000C /* AppIcon.icns */; };
@@ -28,6 +29,7 @@
 		932000000000000000000007 /* CalendarReminders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarReminders.swift; sourceTree = "<group>"; };
 		932000000000000000000008 /* Meeting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Meeting.swift; sourceTree = "<group>"; };
 		932000000000000000000009 /* ReminderSchedule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderSchedule.swift; sourceTree = "<group>"; };
+		93200000000000000000000D /* AdvanceNotifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdvanceNotifications.swift; sourceTree = "<group>"; };
 		93200000000000000000000A /* SplashTimeMark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashTimeMark.swift; sourceTree = "<group>"; };
 		93200000000000000000000B /* CalendarSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarSettingsView.swift; sourceTree = "<group>"; };
 		93200000000000000000000C /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
@@ -61,6 +63,7 @@
 				93200000000000000000000B /* CalendarSettingsView.swift */,
 				932000000000000000000008 /* Meeting.swift */,
 				932000000000000000000009 /* ReminderSchedule.swift */,
+				93200000000000000000000D /* AdvanceNotifications.swift */,
 				932000000000000000000002 /* ReminderOverlay.swift */,
 				932000000000000000000003 /* ReminderView.swift */,
 				93200000000000000000000C /* AppIcon.icns */,
@@ -149,6 +152,7 @@
 				931000000000000000000008 /* CalendarSettingsView.swift in Sources */,
 				931000000000000000000005 /* Meeting.swift in Sources */,
 				931000000000000000000006 /* ReminderSchedule.swift in Sources */,
+				93100000000000000000000A /* AdvanceNotifications.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

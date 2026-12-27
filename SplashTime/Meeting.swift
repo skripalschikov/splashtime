@@ -16,6 +16,7 @@ struct Meeting: Equatable, Identifiable {
     let isAllDay: Bool
     let participants: [String]
     let conferenceURL: URL?
+    let alarmDates: Set<Date>
 
     static func startsBefore(_ first: Meeting, _ second: Meeting) -> Bool {
         if first.start != second.start { return first.start < second.start }
@@ -32,14 +33,22 @@ struct Meeting: Equatable, Identifiable {
             end: start.addingTimeInterval(30 * 60),
             isAllDay: false,
             participants: [],
-            conferenceURL: nil
+            conferenceURL: nil,
+            alarmDates: []
         )
     }
     #endif
 }
 
 extension Meeting {
-    init?(event: EKEvent, includeEventsWithoutAttendees: Bool = true) {
+    static func alarmDates(_ alarms: [EKAlarm], start: Date) -> Set<Date> {
+        Set(alarms.compactMap { alarm in
+            guard alarm.proximity == .none else { return nil }
+            return alarm.absoluteDate ?? start.addingTimeInterval(alarm.relativeOffset)
+        })
+    }
+
+    init?(event: EKEvent, includeEventsWithoutAttendees: Bool = true, alarmDates: Set<Date> = []) {
         guard event.status != .canceled,
               let calendar = event.calendar,
               let start = event.startDate,
@@ -68,7 +77,8 @@ extension Meeting {
                 if let name = attendee.name, !name.isEmpty { return name }
                 return attendee.url.scheme == "mailto" ? attendee.url.path(percentEncoded: false) : nil
             },
-            conferenceURL: Self.conferenceURL(for: event)
+            conferenceURL: Self.conferenceURL(for: event),
+            alarmDates: alarmDates
         )
     }
 
