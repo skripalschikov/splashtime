@@ -22,7 +22,9 @@ SplashTime works with the calendars you already use on your Mac, including synce
 
 ## Advance notifications
 
-Turn on **Show advance notifications** in **Settings → Reminders** and allow notifications when macOS asks. While SplashTime is running, it uses each reminder time available in Calendar. Meetings without reminders get a notification 10 minutes before they start. You can change this interval or use it for every meeting.
+Advance notifications are on by default. Once SplashTime has calendar access, macOS asks for permission to send notifications.
+
+While SplashTime is running, it uses each reminder time available in Calendar. Meetings without reminders get a notification 10 minutes before they start. In **Settings → Reminders**, you can change this interval, use it for every meeting, or turn off advance notifications.
 
 If a notification and the full-screen reminder coincide, only the full-screen reminder appears. SplashTime leaves notifications from other calendar apps unchanged.
 

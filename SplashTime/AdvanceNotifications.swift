@@ -2,7 +2,7 @@ import Foundation
 import UserNotifications
 
 struct AdvanceNotificationSettings: Equatable {
-    var enabled = false
+    var enabled = true
     var useCalendarTimes = true
     var leadMinutes = 10
 
@@ -10,8 +10,8 @@ struct AdvanceNotificationSettings: Equatable {
 
     static func load(from defaults: UserDefaults) -> Self {
         var settings = Self()
-        settings.enabled = defaults.bool(forKey: "advanceNotificationsEnabled")
-        settings.useCalendarTimes = defaults.object(forKey: "useCalendarReminderTimes") as? Bool ?? true
+        settings.enabled = defaults.object(forKey: "advanceNotificationsEnabled") as? Bool ?? settings.enabled
+        settings.useCalendarTimes = defaults.object(forKey: "useCalendarReminderTimes") as? Bool ?? settings.useCalendarTimes
         let minutes = defaults.integer(forKey: "advanceNotificationLeadMinutes")
         if leadMinutesRange.contains(minutes) { settings.leadMinutes = minutes }
         return settings

@@ -72,7 +72,6 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate
         item.menu = menu
         statusItem = item
         calendar.refresh()
-        calendar.checkNotificationAccess()
     }
 
     nonisolated func userNotificationCenter(

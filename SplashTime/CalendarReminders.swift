@@ -135,15 +135,16 @@ final class CalendarReminders: NSObject {
         guard notifications.enabled else { return }
         Task {
             let center = UNUserNotificationCenter.current()
-            if request {
+            var status = await center.notificationSettings().authorizationStatus
+            if request && notifications.enabled && status == .notDetermined {
                 notificationError = nil
                 do {
                     _ = try await center.requestAuthorization(options: [.alert])
                 } catch {
                     notificationError = error.localizedDescription
                 }
+                status = await center.notificationSettings().authorizationStatus
             }
-            let status = await center.notificationSettings().authorizationStatus
             if status != notificationAccess {
                 notificationAccess = status
                 refresh()
@@ -251,6 +252,9 @@ final class CalendarReminders: NSObject {
         if status != authorization {
             authorization = status
             accessError = nil
+            if status == .fullAccess {
+                checkNotificationAccess(request: true)
+            }
         }
 
         eventCalendars = status == .fullAccess ? eventStore.calendars(for: .event) : []

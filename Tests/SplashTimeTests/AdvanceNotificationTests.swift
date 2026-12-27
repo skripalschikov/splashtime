@@ -13,7 +13,7 @@ struct AdvanceNotificationTests {
 
     private struct Delivery {
         var schedule = AdvanceNotificationSchedule()
-        var settings = AdvanceNotificationSettings(enabled: true)
+        var settings = AdvanceNotificationSettings()
         var saved = ReminderSchedule.SavedState()
         var delivered: [Meeting] = []
 
@@ -188,17 +188,25 @@ struct AdvanceNotificationTests {
         #expect(delivery.delivered == [meeting])
     }
 
-    @Test func notificationsAreOptInAndPreferencesPersist() throws {
+    @Test func notificationsDefaultToCalendarTimesWithATenMinuteFallback() throws {
         let suite = UUID().uuidString
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let initial = AdvanceNotificationSettings.load(from: defaults)
-        #expect(!initial.enabled)
+        #expect(initial.enabled)
         #expect(initial.useCalendarTimes)
         #expect(initial.leadMinutes == 10)
-        let changed = AdvanceNotificationSettings(enabled: true, useCalendarTimes: false, leadMinutes: 25)
+    }
+
+    @Test func disablingNotificationsPersistsAcrossLaunches() throws {
+        let suite = UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let changed = AdvanceNotificationSettings(enabled: false, useCalendarTimes: false, leadMinutes: 25)
         changed.save(to: defaults)
-        #expect(AdvanceNotificationSettings.load(from: defaults) == changed)
+        let restored = AdvanceNotificationSettings.load(from: defaults)
+        #expect(restored == changed)
+        #expect(restored.dates(for: makeMeeting("Planning", start: start)).isEmpty)
     }
 
     @Test func usesANormalLocalNotificationWithOnlyTitleAndTime() {
