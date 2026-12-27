@@ -1,6 +1,7 @@
 import AppKit
 import EventKit
 import ServiceManagement
+import UserNotifications
 
 @main
 @MainActor
@@ -16,7 +17,7 @@ struct SplashTime {
 }
 
 @MainActor
-private final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
+private final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUserNotificationCenterDelegate {
     private let overlay = ReminderOverlay()
     private lazy var calendar = CalendarReminders { [weak self] in self?.present($0) }
     private lazy var settings = SettingsWindowController(calendar: calendar)
@@ -30,6 +31,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate
     #endif
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        UNUserNotificationCenter.current().delegate = self
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         item.button?.image = SplashTimeMark.makeImage(template: true)
         item.button?.toolTip = "SplashTime"
@@ -70,9 +72,19 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate
         item.menu = menu
         statusItem = item
         calendar.refresh()
+        calendar.checkNotificationAccess()
+    }
+
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+    ) {
+        completionHandler([.banner, .list])
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {
+        calendar.checkNotificationAccess()
         calendar.refresh()
         calendarItem?.isHidden = calendar.hasEnabledCalendars
         switch calendar.authorization {

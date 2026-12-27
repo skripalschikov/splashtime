@@ -1,7 +1,9 @@
 import Foundation
 @testable import SplashTime
 
-func makeMeeting(_ title: String, start: Date, duration: TimeInterval = 30 * 60) -> Meeting {
+func makeMeeting(
+    _ title: String, start: Date, duration: TimeInterval = 30 * 60, alarmDates: Set<Date> = []
+) -> Meeting {
     Meeting(
         id: .event(calendar: "test-calendar", identifier: title, occurrence: nil),
         title: title,
@@ -9,6 +11,7 @@ func makeMeeting(_ title: String, start: Date, duration: TimeInterval = 30 * 60)
         end: start.addingTimeInterval(duration),
         isAllDay: false,
         participants: [],
-        conferenceURL: nil
+        conferenceURL: nil,
+        alarmDates: alarmDates
     )
 }

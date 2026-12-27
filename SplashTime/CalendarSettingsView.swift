@@ -2,46 +2,104 @@ import AppKit
 import EventKit
 import SwiftUI
 
+@Observable
+final class SettingsNavigation {
+    enum Tab { case calendars, reminders }
+    var selectedTab = Tab.calendars
+}
+
 struct CalendarSettingsView: View {
     @Bindable var calendar: CalendarReminders
+    @Bindable var navigation: SettingsNavigation
     let connectCalendar: () -> Void
 
     var body: some View {
-        Form {
-            if calendar.authorization == .fullAccess {
-                calendarOptions
-            } else {
-                accessPrompt
-            }
+        TabView(selection: $navigation.selectedTab) {
+            Form {
+                if calendar.authorization == .fullAccess {
+                    calendarOptions
+                } else {
+                    accessPrompt
+                }
 
-            Section("Meeting Detection") {
-                Toggle("Include events without attendees", isOn: $calendar.includeEventsWithoutAttendees)
-                    .toggleStyle(.switch)
-            }
-
-            Section("Reminders") {
-                LabeledContent("Show before meeting") {
-                    HStack(spacing: 8) {
-                        Text("\(calendar.reminderLeadMinutes) min")
-                            .monospacedDigit()
-
-                        Stepper(
-                            "Minutes before meeting",
-                            value: Binding(
-                                get: { calendar.reminderLeadMinutes },
-                                set: calendar.setReminderLeadMinutes
-                            ),
-                            in: CalendarReminders.reminderLeadMinutesRange
-                        )
-                        .labelsHidden()
-                        .accessibilityValue(Text("\(calendar.reminderLeadMinutes) min"))
-                    }
+                Section("Meeting Detection") {
+                    Toggle("Include events without attendees", isOn: $calendar.includeEventsWithoutAttendees)
                 }
             }
+            .tabItem { Label("Calendars", systemImage: "calendar") }
+            .tag(SettingsNavigation.Tab.calendars)
+
+            Form {
+                Section("Full-Screen Reminder") {
+                    minutesRow("Show before meeting", value: Binding(
+                        get: { calendar.reminderLeadMinutes },
+                        set: calendar.setReminderLeadMinutes
+                    ), range: CalendarReminders.reminderLeadMinutesRange)
+                }
+                advanceNotifications
+            }
+            .tabItem { Label("Reminders", systemImage: "bell") }
+            .tag(SettingsNavigation.Tab.reminders)
         }
         .formStyle(.grouped)
+        .toggleStyle(.switch)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(nsColor: .windowBackgroundColor))
+    }
+
+    private var advanceNotifications: some View {
+        Section {
+            Toggle("Show advance notifications", isOn: $calendar.notifications.enabled)
+            if calendar.notifications.enabled {
+                Toggle("Use calendar reminder times", isOn: $calendar.notifications.useCalendarTimes)
+                minutesRow(
+                    calendar.notifications.useCalendarTimes ? "Default time before meeting" : "Show before meeting",
+                    value: $calendar.notifications.leadMinutes,
+                    range: AdvanceNotificationSettings.leadMinutesRange
+                )
+                if calendar.notificationAccess == .denied {
+                    Text("Allow notifications from SplashTime in System Settings.")
+                        .foregroundStyle(.secondary)
+                    Button("Open Notification Settings…") {
+                        openSystemSettings("com.apple.Notifications-Settings.extension")
+                    }
+                } else if let error = calendar.notificationError {
+                    Text(error).foregroundStyle(.secondary)
+                } else if calendar.notificationAccess == .notDetermined {
+                    Button("Allow Notifications…") {
+                        calendar.checkNotificationAccess(request: true)
+                    }
+                }
+                #if DEBUG
+                if calendar.canNotify {
+                    Button("Send Test Notification", action: calendar.showTestNotification)
+                }
+                #endif
+            }
+        } header: {
+            Text("System Notifications")
+        } footer: {
+            if calendar.notifications.enabled {
+                if calendar.notifications.useCalendarTimes {
+                    Text("Each reminder in Calendar triggers a notification. The default applies to meetings without reminders.")
+                }
+                Text("If both reminders coincide, only the full-screen reminder appears.")
+            } else {
+                Text("Get a macOS notification in addition to the full-screen reminder.")
+            }
+        }
+    }
+
+    private func minutesRow(_ title: LocalizedStringKey, value: Binding<Int>, range: ClosedRange<Int>) -> some View {
+        LabeledContent(title) {
+            HStack(spacing: 8) {
+                Text("\(value.wrappedValue) min")
+                    .monospacedDigit()
+                Stepper(title, value: value, in: range)
+                    .labelsHidden()
+                    .accessibilityValue(Text("\(value.wrappedValue) min"))
+            }
+        }
     }
 
     @ViewBuilder
@@ -75,7 +133,6 @@ struct CalendarSettingsView: View {
                         }
                     }
                 }
-                .toggleStyle(.switch)
             }
         } header: {
             Text("Calendars")
@@ -113,9 +170,11 @@ struct CalendarSettingsView: View {
                         .keyboardShortcut(.defaultAction)
                 }
             case .denied:
-                Button("Open Calendar Privacy Settings…", action: openCalendarPrivacySettings)
-                    .buttonStyle(.borderedProminent)
-                    .keyboardShortcut(.defaultAction)
+                Button("Open Calendar Privacy Settings…") {
+                    openSystemSettings("com.apple.preference.security?Privacy_Calendars")
+                }
+                .buttonStyle(.borderedProminent)
+                .keyboardShortcut(.defaultAction)
             default:
                 EmptyView()
             }
@@ -129,9 +188,9 @@ struct CalendarSettingsView: View {
         .padding(24)
     }
 
-    private func openCalendarPrivacySettings() {
+    private func openSystemSettings(_ pane: String) {
         let workspace = NSWorkspace.shared
-        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars"),
+        if let url = URL(string: "x-apple.systempreferences:\(pane)"),
            workspace.open(url) {
             return
         }
@@ -144,6 +203,7 @@ struct CalendarSettingsView: View {
 @MainActor
 final class SettingsWindowController: NSWindowController, NSWindowDelegate {
     private let calendar: CalendarReminders
+    private let navigation = SettingsNavigation()
     private var isOpen = false
 
     init(calendar: CalendarReminders) {
@@ -163,9 +223,10 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         super.init(window: window)
         window.delegate = self
 
-        let content = NSHostingView(rootView: CalendarSettingsView(calendar: calendar) { [weak self] in
+        let view = CalendarSettingsView(calendar: calendar, navigation: navigation) { [weak self] in
             self?.connectCalendar()
-        })
+        }
+        let content = NSHostingView(rootView: view)
         content.sizingOptions = []
         window.contentView = content
     }
@@ -177,6 +238,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
     func showSettings() {
         isOpen = true
         calendar.refresh()
+        if !calendar.hasEnabledCalendars { navigation.selectedTab = .calendars }
         bringToFront()
     }
 
@@ -199,6 +261,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
     }
 
     func windowDidBecomeKey(_ notification: Notification) {
+        calendar.checkNotificationAccess()
         calendar.refresh()
     }
 

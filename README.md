@@ -11,6 +11,7 @@ SplashTime is a lightweight menu bar app for macOS. By default, it shows a full-
 - See the meeting title, start time, and duration, plus participants and a video call link when available.
 - Check today's meetings from the menu bar, or see tomorrow's first meeting when there are none today.
 - Choose which calendars to use and how early reminders appear.
+- Get optional macOS notifications at the reminder times set in your calendar.
 - Start SplashTime automatically when you log in.
 
 ## Getting started
@@ -18,6 +19,12 @@ SplashTime is a lightweight menu bar app for macOS. By default, it shows a full-
 SplashTime runs on macOS 14 or later. Click its menu bar icon, choose **Connect Calendar…**, and grant access from the Settings window.
 
 SplashTime works with the calendars you already use on your Mac, including synced Google and Outlook calendars. Your calendar data and preferences stay on your Mac.
+
+## Advance notifications
+
+Turn on **Show advance notifications** in **Settings → Reminders** and allow notifications when macOS asks. While SplashTime is running, it uses each reminder time available in Calendar. Meetings without reminders get a notification 10 minutes before they start. You can change this interval or use it for every meeting.
+
+If a notification and the full-screen reminder coincide, only the full-screen reminder appears. SplashTime leaves notifications from other calendar apps unchanged.
 
 ## Build from source
 
