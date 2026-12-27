@@ -4,37 +4,36 @@
 
 **Never miss a meeting.**
 
-SplashTime is a lightweight menu bar app for macOS. By default, it shows a full-screen reminder on every connected display one minute before a meeting. The reminder stays visible until you dismiss it or snooze it for a minute.
+SplashTime lives in your Mac’s menu bar. One minute before a meeting, it shows a full-screen reminder on every display. The reminder stays visible until you dismiss it or snooze it for a minute.
 
-## Features
+The reminder shows the meeting title, start time, and duration, along with participants and a link to join the call when available.
 
-- See the meeting title, start time, and duration, plus participants and a video call link when available.
-- Check today's meetings from the menu bar, or see tomorrow's first meeting when there are none today.
-- Choose which calendars to use and how early reminders appear.
-- Get optional macOS notifications at the reminder times set in your calendar.
-- Start SplashTime automatically when you log in.
+## Your day at a glance
+
+Click the menu bar icon to see today’s meetings. If your day is clear, SplashTime shows your first meeting tomorrow.
+
+SplashTime sends a macOS notification at each reminder time in your calendar. If a meeting has no reminders, you’ll get a heads-up 10 minutes before it starts. In **Settings → Reminders**, you can adjust the timing or keep just the full-screen reminder.
 
 ## Getting started
 
-SplashTime runs on macOS 14 or later. Click its menu bar icon, choose **Connect Calendar…**, and grant access from the Settings window.
+Requires macOS 14 or later.
 
-SplashTime works with the calendars you already use on your Mac, including synced Google and Outlook calendars. Your calendar data and preferences stay on your Mac.
+1. [Download the latest release](https://github.com/skripalschikov/splashtime/releases/latest), open the DMG, and drag SplashTime to Applications.
+2. Open SplashTime, click its menu bar icon, and choose **Connect Calendar…**.
+3. Grant calendar access and select the calendars you want to use.
 
-## Advance notifications
+Choose **Launch at Login** from the menu bar to start SplashTime automatically.
 
-Advance notifications are on by default. Once SplashTime has calendar access, macOS asks for permission to send notifications.
+## Calendars and privacy
 
-While SplashTime is running, it uses each reminder time available in Calendar. Meetings without reminders get a notification 10 minutes before they start. In **Settings → Reminders**, you can change this interval, use it for every meeting, or turn off advance notifications.
-
-If a notification and the full-screen reminder coincide, only the full-screen reminder appears. SplashTime leaves notifications from other calendar apps unchanged.
+SplashTime works with calendars already on your Mac, including Google and Outlook calendars synced with Apple Calendar. It reads events locally and stores your preferences on your Mac. No SplashTime account is needed.
 
 ## Build from source
 
 Open `SplashTime.xcodeproj` in Xcode 16 or later. Select the **SplashTime** scheme and **My Mac**, then press **Run**.
 
-Run the unit tests from the project directory with `swift test`.
-
-Run `./scripts/build-dmg.sh` to build a universal Release DMG in `build/`. To package an existing Release app, pass its path as the argument.
+- Run the unit tests with `swift test`.
+- Build a universal DMG in `build/` with `./scripts/build-dmg.sh`. To package an existing Release app, pass its path to the script.
 
 ## License
 
