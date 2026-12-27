@@ -230,7 +230,7 @@ final class CalendarReminders: NSObject {
         if let alarmWindow { refreshBy = min(refreshBy, alarmWindow.refreshBy) }
         if canNotify {
             let bannerDeadline = banners.update(
-                meetings, now: checkedAt, settings: notifications, fullScreenLead: leadTime,
+                meetings, now: checkedAt, scanStarted: now, settings: notifications, fullScreenLead: leadTime,
                 saved: schedule.saved, notify: notify
             )
             refreshBy = min(refreshBy, end.addingTimeInterval(-TimeInterval(notifications.leadMinutes * 60)))

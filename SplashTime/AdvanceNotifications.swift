@@ -55,37 +55,48 @@ struct AdvanceNotificationSchedule {
         let fire: Date
     }
 
-    private var pending: Set<Alarm> = []
+    private enum Status { case pending, delivered }
+    private var alarms: [Alarm: Status] = [:]
 
     // Share the overlay timer. Recheck the calendar before delivery so a cancelled
     // or moved meeting never leaves a stale request in Notification Center.
     mutating func update(
         _ meetings: [Meeting],
         now: Date,
+        scanStarted: Date,
         settings: AdvanceNotificationSettings,
         fullScreenLead: TimeInterval,
         saved: ReminderSchedule.SavedState,
         notify: (Meeting) -> Void
     ) -> Date? {
-        var next: Set<Alarm> = []
+        var next: [Alarm: Status] = [:]
+        var nextFire: Date?
         for meeting in meetings where !saved.acknowledged.contains(meeting.id) && meeting.end > now {
             let fullScreen = meeting.start.addingTimeInterval(-fullScreenLead)
             let snooze = saved.snoozed[meeting.id]
             for fire in settings.dates(for: meeting) {
+                let alarm = Alarm(id: meeting.id, start: meeting.start, fire: fire)
+                guard next[alarm] == nil else { continue }
+                // Keep delivered alarms while the meeting is tracked, even if the clock moves back.
+                if alarms[alarm] == .delivered {
+                    next[alarm] = .delivered
+                    continue
+                }
                 guard fire != fullScreen else { continue }
                 if let snooze, snooze.meetingStart == meeting.start,
                    abs(snooze.until.timeIntervalSince(fire)) < 1 { continue }
-                let alarm = Alarm(id: meeting.id, start: meeting.start, fire: fire)
                 if fire > now {
-                    next.insert(alarm)
-                } else if pending.remove(alarm) != nil && now.timeIntervalSince(fire) < Self.deliveryGrace {
-                    // Allow timer jitter, but don't replay old banners after sleep.
+                    next[alarm] = .pending
+                    nextFire = min(nextFire ?? fire, fire)
+                } else if (alarms[alarm] == .pending || fire >= scanStarted)
+                            && now.timeIntervalSince(fire) < Self.deliveryGrace {
+                    next[alarm] = .delivered
                     notify(meeting)
                 }
             }
         }
-        pending = next
-        return next.lazy.map(\.fire).min()
+        alarms = next
+        return nextFire
     }
 }
 

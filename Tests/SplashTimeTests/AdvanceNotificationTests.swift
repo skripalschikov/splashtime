@@ -18,8 +18,13 @@ struct AdvanceNotificationTests {
         var delivered: [Meeting] = []
 
         @discardableResult
-        mutating func check(_ meetings: [Meeting], at now: Date, lead: TimeInterval = 60) -> Date? {
-            schedule.update(meetings, now: now, settings: settings, fullScreenLead: lead, saved: saved) {
+        mutating func check(
+            _ meetings: [Meeting], at now: Date, scanStarted: Date? = nil, lead: TimeInterval = 60
+        ) -> Date? {
+            schedule.update(
+                meetings, now: now, scanStarted: scanStarted ?? now, settings: settings,
+                fullScreenLead: lead, saved: saved
+            ) {
                 delivered.append($0)
             }
         }
@@ -144,6 +149,33 @@ struct AdvanceNotificationTests {
         #expect(next == before(5))
         delivery.check([moved], at: before(5))
         #expect(delivery.delivered == [moved])
+    }
+
+    @Test func deliversAnAlarmFirstSeenAtItsDeadlineOnlyOnce() {
+        let meeting = makeMeeting("Planning", start: start)
+        var delivery = Delivery()
+        delivery.check([meeting, meeting], at: before(10))
+        delivery.check([meeting], at: before(10))
+        #expect(delivery.delivered == [meeting])
+    }
+
+    @Test func deliversAlarmsThatFallDuringTheFirstCalendarReadWithoutReplayingEarlierOnes() {
+        let meeting = makeMeeting("Planning", start: start, alarmDates: [before(10), before(10).addingTimeInterval(-5)])
+        var delivery = Delivery()
+        delivery.check([meeting], at: before(10).addingTimeInterval(1), scanStarted: before(10).addingTimeInterval(-1))
+        #expect(delivery.delivered == [meeting])
+    }
+
+    @Test func movingTheClockBackDoesNotReplayAnAlarmOrSkipTheNextOne() {
+        let meeting = makeMeeting("Planning", start: start, alarmDates: [before(10), before(5)])
+        var delivery = Delivery()
+        delivery.check([meeting], at: before(15))
+        delivery.check([meeting], at: before(10))
+        let next = delivery.check([meeting], at: before(12))
+        #expect(next == before(5))
+        delivery.check([meeting], at: before(10))
+        delivery.check([meeting], at: before(5))
+        #expect(delivery.delivered == [meeting, meeting])
     }
 
     @Test func wakeSkipsStaleBannersAndKeepsFutureAlarms() {
